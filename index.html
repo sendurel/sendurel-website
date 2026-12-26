@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sendurel, an experimental programming language</title>
+<meta name="description" content="Sendurel is an experimental programming language with its compiler, standard library and tool. It has no exceptions: a failure is a named, typed exit that stands in the signature.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0B7A5C">
+<link rel="canonical" href="https://sendurel.org/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sendurel">
+<meta property="og:description" content="An experimental programming language with its compiler, standard library and tool.">
+<meta property="og:url" content="https://sendurel.org/">
+<meta property="og:image" content="https://sendurel.org/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --ground: #FBFCFB;
+  --panel: #F1F5F3;
+  --line: #DCE5E0;
+  --text: #16181C;
+  --soft: #4C5A54;
+  --link: #0B7A5C;
+  --hook-a: #0E4D40;
+  --hook-b: #17A37C;
+  --code-ground: #F1F5F3;
+  --code-text: #16181C;
+  --code-word: #0B7A5C;
+  --code-type: #0E4D40;
+  --code-text-lit: #8A4B00;
+  --code-number: #6B3FA0;
+  --note-ground: #FFF8E6;
+  --note-line: #E8D49A;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0E1512;
+    --panel: #151F1B;
+    --line: #25332D;
+    --text: #E8EEEB;
+    --soft: #A3B3AC;
+    --link: #3FD6A6;
+    --hook-a: #E6FFF5;
+    --hook-b: #3FD6A6;
+    --code-ground: #151F1B;
+    --code-text: #E8EEEB;
+    --code-word: #3FD6A6;
+    --code-type: #A9F2D4;
+    --code-text-lit: #F0C674;
+    --code-number: #C7A6F5;
+    --note-ground: #1F1B0E;
+    --note-line: #4A4020;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font: 17px/1.55 system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+a { color: var(--link); text-underline-offset: 0.15em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, .button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.page { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 0 0;
+}
+.logo { display: block; height: 2rem; width: auto; }
+.logo .a { fill: var(--hook-a); }
+.logo .b { fill: var(--hook-b); }
+.logo .n { fill: var(--text); }
+header nav { display: flex; gap: 1.25rem; font-size: 0.95rem; }
+header nav a { text-decoration: none; font-weight: 600; }
+header nav a:hover { text-decoration: underline; }
+h1 {
+  font-size: clamp(1.9rem, 6.5vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 3.5rem 0 1rem;
+  text-wrap: balance;
+}
+.lead { font-size: 1.15rem; color: var(--soft); margin: 0 0 1.75rem; }
+.lead strong { color: var(--text); font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 2.5rem; }
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--link);
+  font-weight: 600;
+  text-decoration: none;
+}
+.button.main { background: #0B7A5C; border-color: #0B7A5C; color: #FFFFFF; }
+.button:hover { filter: brightness(1.08); }
+h2 {
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+  margin: 3rem 0 0.75rem;
+}
+p { margin: 0 0 1rem; }
+pre {
+  margin: 0 -1.25rem 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--code-ground);
+  color: var(--code-text);
+  border-block: 1px solid var(--line);
+  overflow-x: auto;
+  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+  tab-size: 2;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 0.9em;
+}
+pre code { font-size: inherit; }
+.w { color: var(--code-word); font-weight: 600; }
+.t { color: var(--code-type); }
+.s { color: var(--code-text-lit); }
+.d { color: var(--code-number); }
+.four {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.four li {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+}
+.four strong { display: block; margin-bottom: 0.2rem; }
+.four span { color: var(--soft); font-size: 0.97rem; }
+.plain { padding-left: 1.2rem; margin: 0 0 1rem; }
+.plain li { margin-bottom: 0.45rem; }
+.note {
+  background: var(--note-ground);
+  border: 1px solid var(--note-line);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin: 0 0 1rem;
+}
+.note p:last-child { margin-bottom: 0; }
+.name b { color: var(--link); }
+footer {
+  margin: 3.5rem 0 0;
+  padding: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+footer p { margin: 0 0 0.5rem; }
+@media (min-width: 46rem) {
+  pre {
+    margin-inline: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 14.5px;
+  }
+  .four { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <a href="/" aria-label="Sendurel, start page">
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 492 96" role="img" aria-label="Sendurel"><path class="a" d="M84 6V24H30.5a7.5 7.5 0 0 0 0 15H42L51 48L42 57H30.5a25.5 25.5 0 0 1 0-51z"/><path class="b" d="M12 90V72H65.5a7.5 7.5 0 0 0 0-15H48.5L57.5 48L48.5 39H65.5a25.5 25.5 0 0 1 0 51z"/><path class="n" transform="translate(117 18)" d="M24.66 61.56Q16.68 61.56 11.22 59.01Q5.75 56.47 2.88 51.99Q0 47.51 0 41.84H11.42Q11.42 44.22 12.74 46.48Q14.05 48.74 16.97 50.14Q19.89 51.53 24.66 51.53Q28.93 51.53 31.81 50.3Q34.68 49.07 36.08 47.05Q37.48 45.04 37.48 42.49Q37.48 39.29 34.77 37.36Q32.05 35.42 26.38 34.93L21.12 34.52Q12.49 33.78 7.36 29.14Q2.22 24.49 2.22 16.85Q2.22 11.1 4.93 6.95Q7.64 2.79 12.53 0.53Q17.42 -1.73 24 -1.73Q30.82 -1.73 35.75 0.66Q40.68 3.04 43.4 7.36Q46.11 11.67 46.11 17.51H34.68Q34.68 15.04 33.49 12.95Q32.3 10.85 29.96 9.58Q27.62 8.3 24 8.3Q20.55 8.3 18.25 9.45Q15.95 10.6 14.79 12.58Q13.64 14.55 13.64 16.85Q13.64 19.64 15.7 21.74Q17.75 23.84 22.19 24.16L27.45 24.66Q33.86 25.15 38.71 27.37Q43.56 29.59 46.23 33.37Q48.9 37.15 48.9 42.49Q48.9 48.16 45.95 52.48Q42.99 56.79 37.52 59.18Q32.05 61.56 24.66 61.56ZM78.66 61.56Q72.9 61.56 68.59 59.59Q64.27 57.62 61.44 54.29Q58.6 50.96 57.16 46.85Q55.73 42.74 55.73 38.47V36.9Q55.73 32.47 57.16 28.32Q58.6 24.16 61.44 20.92Q64.27 17.67 68.47 15.74Q72.66 13.81 78.16 13.81Q85.4 13.81 90.29 16.97Q95.18 20.14 97.64 25.27Q100.11 30.41 100.11 36.33V40.44H66.58Q66.82 42.99 67.73 45.12Q69.04 48.41 71.75 50.26Q74.47 52.11 78.66 52.11Q82.85 52.11 85.48 50.42Q88.11 48.74 88.85 46.27H99.37Q98.38 50.88 95.59 54.33Q92.79 57.78 88.48 59.67Q84.16 61.56 78.66 61.56ZM66.74 33.45H89.18Q88.93 31.32 88.19 29.59Q86.96 26.55 84.45 24.9Q81.95 23.26 78.16 23.26Q74.38 23.26 71.75 24.99Q69.12 26.71 67.81 29.92Q67.07 31.56 66.74 33.45ZM109.64 60V15.37H118.68V26.38Q119.1 24.66 119.67 23.1Q121.48 18.58 125.05 16.27Q128.63 13.97 133.97 13.97H134.47Q142.44 13.97 146.55 19.11Q150.66 24.25 150.66 34.44V60H139.23V33.45Q139.23 29.34 136.89 26.79Q134.55 24.25 130.44 24.25Q126.25 24.25 123.66 26.84Q121.07 29.42 121.07 33.78V60ZM181.4 61.48Q176.71 61.48 172.77 59.75Q168.82 58.03 165.95 54.9Q163.07 51.78 161.51 47.63Q159.95 43.48 159.95 38.63V36.9Q159.95 32.14 161.47 27.95Q162.99 23.75 165.74 20.63Q168.49 17.51 172.4 15.74Q176.3 13.97 181.07 13.97Q186.33 13.97 190.36 16.19Q193.73 18.16 195.95 21.7V0H207.37V60H198.33V50.71Q197.92 51.62 197.51 52.36Q194.96 56.96 190.81 59.22Q186.66 61.48 181.4 61.48ZM183.95 51.86Q187.32 51.86 190.11 50.34Q192.9 48.82 194.59 45.9Q196.27 42.99 196.27 39.04V35.75Q196.27 31.81 194.55 29.14Q192.82 26.47 190.03 25.03Q187.23 23.59 183.95 23.59Q180.25 23.59 177.41 25.36Q174.58 27.12 172.97 30.33Q171.37 33.53 171.37 37.81Q171.37 42.08 173.01 45.25Q174.66 48.41 177.49 50.14Q180.33 51.86 183.95 51.86ZM235.56 61.4Q227.84 61.4 223.6 56.3Q219.37 51.21 219.37 41.18V15.29H230.79V42.16Q230.79 46.27 233.1 48.7Q235.4 51.12 239.34 51.12Q243.29 51.12 245.79 48.58Q248.3 46.03 248.3 41.67V15.29H259.73V60H250.68V49.64Q250.36 51.04 249.86 52.27Q248.14 56.79 244.68 59.1Q241.23 61.4 236.05 61.4ZM272.88 60V15.37H281.92V29.84Q282.66 23.42 285.78 19.73Q289.89 14.79 297.86 14.79H299.51V24.74H296.38Q290.63 24.74 287.47 27.82Q284.3 30.9 284.3 36.74V60ZM327.12 61.56Q321.37 61.56 317.05 59.59Q312.74 57.62 309.9 54.29Q307.07 50.96 305.63 46.85Q304.19 42.74 304.19 38.47V36.9Q304.19 32.47 305.63 28.32Q307.07 24.16 309.9 20.92Q312.74 17.67 316.93 15.74Q321.12 13.81 326.63 13.81Q333.86 13.81 338.75 16.97Q343.64 20.14 346.11 25.27Q348.58 30.41 348.58 36.33V40.44H315.04Q315.29 42.99 316.19 45.12Q317.51 48.41 320.22 50.26Q322.93 52.11 327.12 52.11Q331.32 52.11 333.95 50.42Q336.58 48.74 337.32 46.27H347.84Q346.85 50.88 344.05 54.33Q341.26 57.78 336.95 59.67Q332.63 61.56 327.12 61.56ZM315.21 33.45H337.64Q337.4 31.32 336.66 29.59Q335.42 26.55 332.92 24.9Q330.41 23.26 326.63 23.26Q322.85 23.26 320.22 24.99Q317.59 26.71 316.27 29.92Q315.53 31.56 315.21 33.45ZM358.68 60V8.55H353.1V0H370.11V60Z"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <a href="https://github.com/sendurel/sendurel/blob/main/docs/README.md">Documents</a>
+    <a href="https://github.com/sendurel/sendurel">GitHub</a>
+  </nav>
+</header>
+
+<main>
+
+<h1>A language with no exceptions, only named exits.</h1>
+
+<p class="lead"><strong>Sendurel is an experimental programming language</strong> with its compiler, standard library and tool. A failure is a named, typed exit that stands in the signature.</p>
+
+<div class="actions">
+  <a class="button main" href="https://github.com/sendurel/sendurel/blob/main/docs/getting-started.md">Getting started</a>
+  <a class="button" href="https://github.com/sendurel/sendurel">The source on GitHub</a>
+</div>
+
+<pre><code><span class="w">fn</span> parsePort(s: <span class="t">Str</span>): <span class="t">Int</span>
+    | notANumber
+    | outOfRange: <span class="t">Int</span> =
+  <span class="w">let</span> n = s.parseInt <span class="w">orelse</span> <span class="w">exit</span> notANumber
+  <span class="w">if</span> n &lt; <span class="d">1</span> <span class="w">or</span> n &gt; <span class="d">65535</span> <span class="w">then</span>
+    <span class="w">exit</span> outOfRange(n)
+  n
+
+<span class="w">fn</span> main() =
+  <span class="w">let</span> port = parsePort(<span class="s">"80800"</span>)
+    <span class="w">on</span> notANumber =&gt; <span class="d">8080</span>
+    <span class="w">on</span> outOfRange(n) =&gt;
+      print(<span class="s">"{n} is no port"</span>)
+      <span class="d">8080</span>
+  print(<span class="s">"listening on {port}"</span>)</code></pre>
+
+<p><code>parsePort</code> returns a port, or leaves through one of two exits. The caller answers each with <code>on</code>, gives one value for all with <code>orelse</code>, or passes it on.</p>
+
+<h2>Four mechanisms</h2>
+
+<p>Every other feature of the language is built from these.</p>
+
+<ul class="four">
+  <li><strong>Data and codata</strong><span>A closed set of cases is data, taken apart by a pattern. An open set of implementations is codata. Interfaces and objects are codata.</span></li>
+  <li><strong>Functions with several exits</strong><span>A function returns, or leaves through a named, typed exit that stands in its signature.</span></li>
+  <li><strong>Effects with providers and handlers</strong><span>Code asks for a clock, a file system or a logger without receiving it as a parameter. Generators, async and search are handlers too.</span></li>
+  <li><strong>Values used once, when you ask for it</strong><span>Ordinary data is immutable and shared. Resources and objects with state are unique, so they are closed on every way out.</span></li>
+</ul>
+
+<h2>What is built</h2>
+
+<ul class="plain">
+  <li><strong>A compiler written in Sendurel</strong> that builds itself. It checks types, exits, effects and unique values, and what tasks may share.</li>
+  <li><strong>Native code with nothing else installed.</strong> It writes programs for Linux and Windows on x64 and ARM64 and for macOS on ARM64, with its own linker, and builds for each of them from any of them.</li>
+  <li><strong>No garbage collector.</strong> Memory is freed by counting, and cleanup runs on every way out.</li>
+  <li><strong>One tool, <code>sndl</code>,</strong> that makes a package, checks, builds, runs, tests and formats it.</li>
+  <li><strong>A standard library</strong> for data formats, files, text, time, numbers, collections, tasks and cryptography.</li>
+</ul>
+
+<pre><code>sndl new acme/hello
+cd hello
+sndl run
+sndl test
+sndl build --target windows-x64</code></pre>
+
+<h2>Where it stands</h2>
+
+<div class="note">
+  <p><strong>Sendurel is an experiment.</strong> Version 0.1 is for testers, and every version before 1.0 may break your code. So do not put it where a fault would cost you.</p>
+</div>
+
+<p>The goals are memory safety in almost all cases, performance comparable to Go or to JIT-compiled C#, and modern code security features in every built program. The last two are goals and not where the compiler is today. <a href="https://github.com/sendurel/sendurel/blob/main/docs/overview.md">The overview</a> says more.</p>
+
+<h2>Read on</h2>
+
+<ul class="plain">
+  <li><a href="https://github.com/sendurel/sendurel/blob/main/docs/getting-started.md">Getting started</a>: a first program, a test, a package.</li>
+  <li><a href="https://github.com/sendurel/sendurel/blob/main/docs/overview.md">Overview</a>: the summary, the goals and the four mechanisms.</li>
+  <li><a href="https://github.com/sendurel/sendurel/blob/main/docs/release-notes/0.1.md">Release notes of 0.1</a>: the main features of the first version, and what it does not have yet.</li>
+  <li><a href="https://github.com/sendurel/sendurel/blob/main/docs/README.md">The book</a>: the language, the toolchain, the libraries and the compiler's inside.</li>
+  <li><a href="https://github.com/sendurel/sendurel/blob/main/docs/syntax-sheet.md">Syntax sheet</a>: one example of each construct.</li>
+  <li><a href="https://github.com/sendurel/sendurel/blob/main/docs/roadmap.md">Roadmap</a>: what each later version is planned to bring.</li>
+</ul>
+
+<h2>The name</h2>
+
+<p class="name">The letters stand for what the language is built on: <b>s</b>equents, <b>e</b>xits, <b>n</b>amed givens, <b>d</b>ata, <b>u</b>nique values, <b>r</b>esources and <b>e</b>ffects, and <b>l</b>anguage.</p>
+
+</main>
+
+<footer>
+  <p>The code is under Apache 2.0 with the LLVM exception, and the documents under CC BY 4.0.</p>
+  <p>The logo and the name Sendurel are the author's, with all rights reserved.</p>
+</footer>
+
+</div>
+</body>
+</html>
