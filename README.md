@@ -13,7 +13,7 @@ GitHub Pages serves the folder `docs/` and nothing else. So this page and `tools
 | `docs/favicon.svg`, `docs/favicon.ico`, `docs/apple-touch-icon.png` | The icons of the browser tab and the home screen |
 | `docs/social-preview.png` | The picture a link to the site shows |
 | `docs/CNAME`, `docs/.nojekyll` | For GitHub Pages: the domain, and that the files are served as they are |
-| `tools/pages.sh` | Sets up the repository and its Pages site with `gh`. Its head says the steps |
+| `tools/pages.sh` | Sets up the repository and its Pages site with `gh`, and locks it down. Its head says the steps |
 
 ## Changing the page
 
@@ -22,6 +22,10 @@ Open `docs/index.html` in a browser to see it. There is no build step.
 What the page says follows the public texts in [sendurel/sendurel](https://github.com/sendurel/sendurel): its `README.md`, `docs/overview.md` and `docs/release-notes/`. Change it when they change, and `docs/llms.txt` when a page it links to moves.
 
 The page links to no download. Getting started, in the repository, has the install.
+
+## Taking part
+
+This repository takes no issues and no pull requests. A fault of the site is reported in [sendurel/sendurel](https://github.com/sendurel/sendurel/issues).
 
 ## The logo and the name
 
