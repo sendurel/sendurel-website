@@ -9,6 +9,7 @@ The site of the Sendurel programming language. For now it is one start page.
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | The icons of the browser tab and the home screen |
 | `social-preview.png` | The picture a link to the site shows |
 | `CNAME`, `.nojekyll` | For GitHub Pages: the domain, and that the files are served as they are |
+| `tools/pages.sh` | Sets up the repository and its Pages site with `gh`. Its head says the steps |
 
 ## Changing the page
 
