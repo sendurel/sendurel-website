@@ -223,25 +223,73 @@ footer p { margin: 0 0 0.5rem; }
 
 <p><code>parsePort</code> returns a port, or leaves through one of two exits. The caller answers each with <code>on</code>, gives one value for all with <code>orelse</code>, or passes it on.</p>
 
-<h2>Four mechanisms</h2>
-
-<p>Every other feature of the language is built from these.</p>
+<h2>What you get</h2>
 
 <ul class="four">
-  <li><strong>Data and codata</strong><span>A closed set of cases is data, taken apart by a pattern. An open set of implementations is codata. Interfaces and objects are codata.</span></li>
-  <li><strong>Functions with several exits</strong><span>A function returns, or leaves through a named, typed exit that stands in its signature.</span></li>
-  <li><strong>Effects with providers and handlers</strong><span>Code asks for a clock, a file system or a logger without receiving it as a parameter. Generators, async and search are handlers too.</span></li>
-  <li><strong>Values used once, when you ask for it</strong><span>Ordinary data is immutable and shared. Resources and objects with state are unique, so they are closed on every way out.</span></li>
+  <li><strong>A signature that says everything</strong><span>A failure is a named, typed exit. A public function lists its exits and the effects it needs.</span></li>
+  <li><strong>Dependencies without wiring</strong><span>Code asks for a clock, a file system or a logger, and a scope provides it. A test puts another in its place with one line.</span></li>
+  <li><strong>One mechanism, not several</strong><span>Generators, async, dependency injection and search are handlers, written as library code.</span></li>
+  <li><strong>Safety without a garbage collector</strong><span>A resource is closed on every way out. What two tasks may not share is a compile error, with no lifetime annotations.</span></li>
+  <li><strong>Packages that do only what you allow</strong><span>A dependency uses files only when your manifest says so. If an update starts to need more, the build fails.</span></li>
+  <li><strong>One tool, nothing else to install</strong><span>The compiler writes native code and links it itself, for seven targets from any of them.</span></li>
+</ul>
+
+<p>Sendurel leaves out exceptions, null, inheritance, implicit conversions and macros.</p>
+
+<h2>Ask for what you need</h2>
+
+<p><code>remind</code> needs the clock and a way to send mail, and says so. A test provides both.</p>
+
+<pre><code><span class="w">effect</span> <span class="t">Mail</span> =
+  .send(to: <span class="t">Str</span>, text: <span class="t">Str</span>)
+
+<span class="w">pub fn</span> remind(i: <span class="t">Invoice</span>)
+    <span class="w">needs</span> <span class="t">Clock</span>, <span class="t">Mail</span> =
+  <span class="w">if</span> i.due &lt; now() <span class="w">then</span>
+    send(i.owner, <span class="s">"Invoice {i.id} is due"</span>)
+
+<span class="w">test</span> <span class="s">"an overdue invoice sends one mail"</span> {
+  <span class="w">let</span> mail = mock&lt;<span class="t">Mail</span>&gt;()
+  mail.on(.send(any, any)).returns(())
+  <span class="w">with</span> <span class="t">Mail</span> = mail.provider
+  <span class="w">with</span> <span class="t">Clock</span> = fixed(date(<span class="s">"2027-02-01"</span>))
+
+  remind(<span class="t">Invoice</span>(<span class="d">7</span>, <span class="s">"ann@example.com"</span>,
+                 date(<span class="s">"2027-01-15"</span>)))
+
+  <span class="w">assert</span> mail.count(.send(any, any)) == <span class="d">1</span>
+}</code></pre>
+
+<h2>Tasks that clean up</h2>
+
+<p><code>par</code> runs its branches at the same time. If one fails, the other is canceled, and its cleanups run before the failure leaves.</p>
+
+<pre><code><span class="w">fn</span> page(id: <span class="t">Id</span>): <span class="t">Page</span> | fail: <span class="t">Error</span> =
+  <span class="w">par</span>
+    u = fetchUser(id)
+    o = fetchOrders(id)
+  render(u, o)</code></pre>
+
+<h2>Four mechanisms</h2>
+
+<p>Every feature is built from four: data and codata, functions with several exits, effects with providers and handlers, and values that are used once when you ask for it. <a href="https://github.com/sendurel/sendurel/blob/main/docs/overview.md">The overview</a> explains each, and says <a href="https://github.com/sendurel/sendurel/blob/main/docs/overview.md#what-it-costs">what the design costs</a>.</p>
+
+<h2>If you come from</h2>
+
+<ul class="plain">
+  <li><strong>Rust:</strong> ownership and errors as values stay. A borrow is passed down and never stored, so no lifetime annotation is written.</li>
+  <li><strong>Koka, Effekt or OCaml 5:</strong> effect handlers stay the organizing idea. Exits and effects are written apart, and a continuation is a unique value.</li>
+  <li><strong>Swift:</strong> typed errors, checked after the call, stay. A function may have several named exits.</li>
 </ul>
 
 <h2>What is built</h2>
 
 <ul class="plain">
-  <li><strong>A compiler written in Sendurel</strong> that builds itself. It checks types, exits, effects and unique values, and what tasks may share.</li>
-  <li><strong>Native code with nothing else installed.</strong> It writes programs for Linux and Windows on x64 and ARM64 and for macOS on ARM64, with its own linker, and builds for each of them from any of them.</li>
-  <li><strong>No garbage collector.</strong> Memory is freed by counting, and cleanup runs on every way out.</li>
+  <li><strong>A compiler written in Sendurel</strong> that builds itself. It writes programs for Linux and Windows on x64 and ARM64 and for macOS on ARM64, with its own linker.</li>
   <li><strong>One tool, <code>sndl</code>,</strong> that makes a package, checks, builds, runs, tests and formats it.</li>
+  <li><strong>Tests</strong> with mocks, fixtures, property tests, and examples in doc comments that are run.</li>
   <li><strong>A standard library</strong> for data formats, files, text, time, numbers, collections, tasks and cryptography.</li>
+  <li><strong>C libraries,</strong> called through <code>extern</code>, with <code>unsafe</code> that a package must be granted.</li>
 </ul>
 
 <pre><code>sndl new acme/hello
