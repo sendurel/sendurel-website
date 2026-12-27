@@ -28,11 +28,14 @@ show)
 default branch: \(.default_branch)
 home page: \(.homepage)
 wiki: \(.has_wiki)  projects: \(.has_projects)"'
-  gh api "repos/$R/pages" --jq '"pages: \(.status)
+  if P=$(gh api "repos/$R/pages" --jq '"pages: \(.status)
 domain: \(.cname)
 https enforced: \(.https_enforced)
-certificate: \(.https_certificate.state)"' \
-    2> /dev/null || echo "pages: off"
+certificate: \(.https_certificate.state)"' 2> /dev/null); then
+    echo "$P"
+  else
+    echo "pages: off"
+  fi
   ;;
 settings)
   gh api -X PATCH "repos/$R" \
