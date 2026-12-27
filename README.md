@@ -2,20 +2,24 @@
 
 The site of the Sendurel programming language. For now it is one start page.
 
+GitHub Pages serves the folder `docs/` and nothing else. So this page and `tools/` are not part of the site, though anyone can read them in the repository.
+
 | File | Holds |
 | --- | --- |
-| `index.html` | The start page, with its styles. It loads nothing from another site and runs no script |
-| `404.html` | The page for an address that does not exist |
-| `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | The icons of the browser tab and the home screen |
-| `social-preview.png` | The picture a link to the site shows |
-| `CNAME`, `.nojekyll` | For GitHub Pages: the domain, and that the files are served as they are |
+| `docs/index.html` | The start page, with its styles. It loads nothing from another site and runs no script |
+| `docs/404.html` | The page for an address that does not exist |
+| `docs/robots.txt`, `docs/sitemap.xml` | For search engines: everything may be read, and the one address of the site |
+| `docs/llms.txt` | For AI models: what Sendurel is, and links to the documents as plain Markdown |
+| `docs/favicon.svg`, `docs/favicon.ico`, `docs/apple-touch-icon.png` | The icons of the browser tab and the home screen |
+| `docs/social-preview.png` | The picture a link to the site shows |
+| `docs/CNAME`, `docs/.nojekyll` | For GitHub Pages: the domain, and that the files are served as they are |
 | `tools/pages.sh` | Sets up the repository and its Pages site with `gh`. Its head says the steps |
 
 ## Changing the page
 
-Open `index.html` in a browser to see it. There is no build step.
+Open `docs/index.html` in a browser to see it. There is no build step.
 
-What the page says follows the public texts in [sendurel/sendurel](https://github.com/sendurel/sendurel): its `README.md`, `docs/overview.md` and `docs/release-notes/`. Change it when they change.
+What the page says follows the public texts in [sendurel/sendurel](https://github.com/sendurel/sendurel): its `README.md`, `docs/overview.md` and `docs/release-notes/`. Change it when they change, and `docs/llms.txt` when a page it links to moves.
 
 The page links to no download. Getting started, in the repository, has the install.
 

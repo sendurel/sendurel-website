@@ -9,8 +9,8 @@
 #   settings  main as the default branch, the
 #             description and the home page, no
 #             wiki and no projects.
-#   pages     turns Pages on for main, folder /,
-#             with the domain. The repository
+#   pages     turns Pages on for main, folder
+#             /docs, with the domain. The repository
 #             must be public first, which is done
 #             by hand, and so is verifying the
 #             domain in the organization.
@@ -48,7 +48,7 @@ settings)
 pages)
   gh api -X POST "repos/$R/pages" \
     -f build_type=legacy \
-    -f "source[branch]=main" -f "source[path]=/" \
+    -f "source[branch]=main" -f "source[path]=/docs" \
     --jq '"pages: \(.html_url)"'
   gh api -X PUT "repos/$R/pages" -f cname="$D"
   echo "domain: $D"
