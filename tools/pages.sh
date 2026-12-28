@@ -16,10 +16,12 @@
 #             domain in the organization.
 #   https     enforces HTTPS, once GitHub has
 #             made the certificate.
-#   lock      no issues, no pull requests and no
-#             discussions; a commit made on the
+#   lock      no issues and no discussions; pull
+#             requests only from those who can
+#             write here; a commit made on the
 #             website gets a sign-off; and a rule
-#             for main: no force push, and it
+#             for main: changes come by a pull
+#             request, no force push, and it
 #             cannot be deleted. Can run at any
 #             point after settings.
 #
@@ -35,6 +37,7 @@ default branch: \(.default_branch)
 home page: \(.homepage)
 wiki: \(.has_wiki)  projects: \(.has_projects)
 issues: \(.has_issues)  pull requests: \(.has_pull_requests)
+pull requests from: \(.pull_request_creation_policy)
 sign-off on the website: \(.web_commit_signoff_required)"'
   gh api "repos/$R/rulesets" --jq '"rules: \([.[] |
     "\(.name) (\(.enforcement))"] | join(", "))"'
@@ -70,11 +73,16 @@ https)
   ;;
 lock)
   gh api -X PATCH "repos/$R" \
-    -F has_issues=false -F has_pull_requests=false \
-    -F has_discussions=false \
+    -F has_issues=false -F has_discussions=false \
+    -F has_pull_requests=true \
+    -f pull_request_creation_policy=collaborators_only \
+    -F allow_squash_merge=true \
+    -F allow_merge_commit=true \
+    -F allow_rebase_merge=false \
+    -F delete_branch_on_merge=true \
     -F web_commit_signoff_required=true \
     --jq '"issues: \(.has_issues)
-pull requests: \(.has_pull_requests)
+pull requests: \(.pull_request_creation_policy)
 sign-off on the website: \(.web_commit_signoff_required)"'
   # the rule is made once, and written again after
   ID=$(gh api "repos/$R/rulesets" \
@@ -95,7 +103,13 @@ sign-off on the website: \(.web_commit_signoff_required)"'
   "bypass_actors": [],
   "rules": [
     {"type": "deletion"},
-    {"type": "non_fast_forward"}
+    {"type": "non_fast_forward"},
+    {"type": "pull_request", "parameters": {
+      "required_approving_review_count": 0,
+      "dismiss_stale_reviews_on_push": false,
+      "require_code_owner_review": false,
+      "require_last_push_approval": false,
+      "required_review_thread_resolution": false}}
   ]
 }
 J

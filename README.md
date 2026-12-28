@@ -25,7 +25,7 @@ The page links to no download. Getting started, in the repository, has the insta
 
 ## Taking part
 
-This repository takes no issues and no pull requests. A fault of the site is reported in [sendurel/sendurel](https://github.com/sendurel/sendurel/issues).
+This repository takes no issues, and pull requests only from those who can write to it. Every change of `main` comes by a pull request. A fault of the site is reported in [sendurel/sendurel](https://github.com/sendurel/sendurel/issues).
 
 ## The logo and the name
 
